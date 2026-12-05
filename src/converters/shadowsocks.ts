@@ -1,13 +1,15 @@
 import { z } from 'zod'
-import { ClashProxyShadowsocks } from '../schemas/clash.ts'
-import { SingboxOutboundShadowsocks, SingboxOutboundShadowTLS } from '../schemas/singbox.ts'
-import { convertDialFields, convertMultiplex, convertNetwork } from './shared.ts'
+import { ClashProxyShadowsocks } from '../schemas/clash/shadowsocks.ts'
+import { SingboxOutboundShadowsocks } from '../schemas/singbox/shadowsocks.ts'
+import { SingboxOutboundShadowTLS } from '../schemas/singbox/shadowtls.ts'
+import { convertDialFields, convertNetwork } from './common/dial.ts'
+import { convertMultiplex } from './common/multiplex.ts'
 
 type ShadowsocksProxy = z.infer<typeof ClashProxyShadowsocks>
 
 /**
  * Clash folds ShadowTLS into the inner proxy as a SIP003-style plugin, while sing-box
- * models it as a standalone outbound — it is a protocol-agnostic TLS masquerade with no
+ * models it as a standalone outbound: it is a protocol-agnostic TLS masquerade with no
  * encryption of its own, so one implementation serves every inner protocol. Converting
  * therefore produces two outbounds joined by `detour`.
  */

@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { ClashProxyOpenVPN } from '../schemas/clash.ts'
-import { SingboxEndpointOpenVPNClient } from '../schemas/singbox.ts'
-import { convertDialFields } from './shared.ts'
+import { ClashProxyOpenVPN } from '../schemas/clash/openvpn.ts'
+import { SingboxEndpointOpenVPNClient } from '../schemas/singbox/openvpn.ts'
+import { convertDialFields } from './common/dial.ts'
 
 type OpenVPNProxy = z.infer<typeof ClashProxyOpenVPN>
 type OpenVPNEndpoint = z.input<typeof SingboxEndpointOpenVPNClient>
@@ -50,8 +50,8 @@ export const OpenVPNPipeline = ClashProxyOpenVPN.transform((proxy, ctx): OpenVPN
     server: proxy.server,
     server_port: proxy.port ?? DEFAULT_PORT,
     ...convertDialFields(proxy),
-    // On OpenVPN `network` is the transport protocol, so it comes from `proto` — not from
-    // `udp`, which on other protocols narrows the outbound to TCP.
+    // On OpenVPN `network` is the transport protocol, so it comes from `proto`, not from
+    // `udp`, which on other protocols narrows the outbound to TCP
     network: proxy.proto,
     username: proxy.username,
     password: proxy.password,

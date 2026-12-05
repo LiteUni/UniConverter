@@ -1,7 +1,8 @@
 import { z } from 'zod'
-import { ClashProxyHysteria } from '../schemas/clash.ts'
-import { SingboxOutboundHysteria } from '../schemas/singbox.ts'
-import { convertDialFields, convertNetwork, convertTLSTransport } from './shared.ts'
+import { ClashProxyHysteria } from '../schemas/clash/hysteria.ts'
+import { SingboxOutboundHysteria } from '../schemas/singbox/hysteria.ts'
+import { convertDialFields, convertNetwork } from './common/dial.ts'
+import { convertTls } from './common/tls.ts'
 
 export const HysteriaPipeline = ClashProxyHysteria.transform((proxy, ctx): z.input<typeof SingboxOutboundHysteria> => {
   if (proxy.protocol !== 'udp') {
@@ -25,6 +26,6 @@ export const HysteriaPipeline = ClashProxyHysteria.transform((proxy, ctx): z.inp
     down: proxy.down,
     obfs: proxy.obfs,
     auth_str: proxy['auth-str'],
-    tls: convertTLSTransport(proxy),
+    tls: convertTls(proxy),
   }
 }).pipe(SingboxOutboundHysteria)

@@ -91,26 +91,41 @@ value carries over. A `fingerprint` that is not a hex digest is dropped with a w
 
 ```shell
 $ clash2sing-box convert --help
-clash2sing-box convert v0.0.1 - Convert Clash and sing-box configurations into one sing-box config
+clash2sing-box convert v0.0.1
+Convert Clash and sing-box configurations into one sing-box config
 
-Usage
-  $ clash2sing-box convert <input...> [flags]
+USAGE
+  clash2sing-box convert [options] <input...>
 
-Parameters
-  <input...>  Array<string>  Input files or http(s) URLs
+ARGUMENTS
+  <input...>                       Input files or http(s) URLs
 
-Flags
-  --output, -o                   String         Output file path (default: stdout)
-  --outbound-domainresolver-tag  String         The name of the domain resolver, required for setting resolver strategy
-  --outbound-entry-geo-db        String         Path to a MaxMind Country mmdb; appends |IN-<CC> for each proxy's entry address
-  --outbound-group               Array<String>  An extra proxy group as "tag=regex", matched against outbound tags; repeatable  [default: []]
-  --outbound-no-urltest          Array<String>  Tag(s) to keep out of every URLTest group, selectable by hand only; repeatable or comma-separated  [default: []]
-  --outbound-selector-default    String         Use the n-th outbound as the default in the selector outbound (integer)
-  --outbound-selector-tag        Array<String>  The name(s) of the selector outbound(s); repeatable, or comma-separated  [default: []]
+OPTIONS
+  -o, --output <string>            Output file path (default: stdout)
+      --outbound-domainresolver-tag <string>
+                                   The name of the domain resolver, required for
+                                   setting resolver strategy
+      --outbound-entry-geo-db <string>
+                                   Path to a MaxMind Country mmdb; appends
+                                   |IN-<CC> for each proxy's entry address
+      --outbound-group <tag=regex>
+                                   An extra proxy group as "tag=regex", matched
+                                   against outbound tags; repeatable
+      --outbound-no-urltest <string...>
+                                   Tag(s) to keep out of every URLTest group,
+                                   selectable by hand only; repeatable or
+                                   comma-separated
+      --outbound-selector-default <integer>
+                                   Use the n-th outbound as the default in the
+                                   selector outbound
+      --outbound-selector-tag <string...>
+                                   The name(s) of the selector outbound(s);
+                                   repeatable, or comma-separated
 
-Global Flags
-  --help, -h     Boolean  Show help               [default: false]
-  --version, -V  Boolean  Prints current version  [default: false]
+GLOBAL OPTIONS
+  -q, --quiet                      Suppress non-error output
+  -v, --verbose                    Enable verbose debug logging
+  -h, --help                       Show help
 ```
 
 Inputs may be local paths or `http(s)` URLs, and may be Clash YAML/JSON or sing-box JSON.
@@ -123,17 +138,20 @@ sections that the generated outbounds are merged into.
 comma-separated list — the two forms may be mixed.
 
 ```shell
-$ clash2sing-box convert ./tests/clash.yaml -o ./sing-box.json
+$ clash2sing-box convert ./tests/fixtures/clash.yaml -o ./sing-box.json
 $ clash2sing-box convert https://example.com/subscription.yaml ./base.json -o ./sing-box.json
-$ clash2sing-box convert ./tests/clash.yaml --outbound-selector-tag proxy,streaming
-$ clash2sing-box convert ./tests/clash.yaml --outbound-selector-tag proxy --outbound-selector-tag streaming
+$ clash2sing-box convert ./tests/fixtures/clash.yaml --outbound-selector-tag proxy,streaming
+$ clash2sing-box convert ./tests/fixtures/clash.yaml --outbound-selector-tag proxy --outbound-selector-tag streaming
 ```
 
 ### Proxy groups
 
 Every conversion emits a `proxy` selector over everything and a `urltest-proxy` racing the
-latency-testable subset. `--outbound-group` adds groups on top, each collecting the
-outbounds whose **tag** the regex accepts:
+latency-testable subset. `--outbound-group` adds two outbounds per group: a
+`urltest-<tag>` racing the latency-testable nodes whose **tag** the regex accepts, and a
+selector `<tag>` whose members are `urltest-<tag>` followed by every matching node
+(default `urltest-<tag>`). Route rules point at `<tag>`; picking a node overrides the
+race by hand:
 
 ```shell
 $ clash2sing-box convert ./nodes.yaml \
@@ -148,18 +166,21 @@ compiled without flags, which makes them case-sensitive and keeps `test()` from 
 
 Two behaviours are worth knowing before you point route rules at a group:
 
-- A group whose regex matches nothing is still emitted, as a selector aliasing
-  `urltest-proxy`. Deleting it would leave your route rules referencing an outbound that is
-  not there, and sing-box rejects both that and a group with an empty member list.
-- Groups appear in the `proxy` selector, ahead of the individual nodes, but never inside
-  `urltest-proxy` — a race between races would skew the latency comparison the same way
-  `direct` would.
+- When no matching node can race — either the regex matches nothing or it only hits
+  `--outbound-no-urltest`, `direct` or `block` tags — no `urltest-<tag>` is emitted, and
+  the `<tag>` selector falls back to `urltest-proxy` ahead of any matching non-raceable
+  nodes. That keeps route rules resolving and avoids an empty member list, while keeping
+  any non-raceable matches pickable by hand.
+- Groups stay out of both `proxy` and `urltest-proxy`: `proxy` holds `urltest-proxy` plus
+  the individual nodes only, and nesting a race inside `urltest-proxy` would skew the
+  latency comparison the same way `direct` would.
 
-A tag that collides with a node, a selector or `urltest-proxy` is an error rather than a
-config sing-box will reject later.
+A `<tag>` or `urltest-<tag>` that collides with a node, a selector or `urltest-proxy` is an
+error rather than a config sing-box will reject later.
 
-`--outbound-no-urltest` keeps a tag selectable but out of every URLTest group, including
-named ones — "not latency-testable" is a property of the outbound, not of one group:
+`--outbound-no-urltest` keeps a tag selectable (including inside group selectors) but out
+of every URLTest group, including each group's `urltest-<tag>` — "not latency-testable" is
+a property of the outbound, not of one group:
 
 ```shell
 $ clash2sing-box convert ./nodes.yaml ./warp-endpoint.json --outbound-no-urltest warp
@@ -231,7 +252,7 @@ on entering the project directory — see [`devenv.nix`](./devenv.nix).
 ### Tasks
 
 ```shell
-$ pnpm start convert ./tests/clash.yaml   # run the CLI from source
+$ pnpm start convert ./tests/fixtures/clash.yaml   # run the CLI from source
 $ pnpm test                               # run the test suite with coverage
 $ pnpm typecheck                          # tsc --noEmit
 $ pnpm lint                               # oxlint

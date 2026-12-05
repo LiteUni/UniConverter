@@ -1,11 +1,12 @@
 import type { z } from 'zod'
-import { ClashProxyTUIC } from '../schemas/clash.ts'
-import { SingboxOutboundTUIC } from '../schemas/singbox.ts'
-import { convertDialFields, convertNetwork, convertTLSTransport } from './shared.ts'
+import { ClashProxyTUIC } from '../schemas/clash/tuic.ts'
+import { SingboxOutboundTUIC } from '../schemas/singbox/tuic.ts'
+import { convertDialFields, convertNetwork } from './common/dial.ts'
+import { convertTls } from './common/tls.ts'
 
 export const TUICPipeline = ClashProxyTUIC.transform((proxy): z.input<typeof SingboxOutboundTUIC> => {
-  // sing-box refuses both at once — "udp_over_stream is conflict with udp_relay_mode" —
-  // whereas mihomo accepts both and lets UDP-over-stream win. `convert` reports the drop.
+  // sing-box refuses both at once with "udp_over_stream is conflict with udp_relay_mode",
+  // whereas mihomo accepts both and lets UDP-over-stream win. `convert` reports the drop
   const udpOverStream = proxy['udp-over-stream'] === true
 
   return {
@@ -24,6 +25,6 @@ export const TUICPipeline = ClashProxyTUIC.transform((proxy): z.input<typeof Sin
     udp_relay_mode: udpOverStream ? undefined : proxy['udp-relay-mode'],
     congestion_control: proxy['congestion-controller'],
     udp_over_stream: udpOverStream ? true : undefined,
-    tls: convertTLSTransport(proxy),
+    tls: convertTls(proxy),
   }
 }).pipe(SingboxOutboundTUIC)

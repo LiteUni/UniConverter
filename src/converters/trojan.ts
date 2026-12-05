@@ -1,7 +1,10 @@
 import type { z } from 'zod'
-import { ClashProxyTrojan } from '../schemas/clash.ts'
-import { SingboxOutboundTrojan } from '../schemas/singbox.ts'
-import { convertDialFields, convertMultiplex, convertNetwork, convertTLSTransport, convertTransport } from './shared.ts'
+import { ClashProxyTrojan } from '../schemas/clash/trojan.ts'
+import { SingboxOutboundTrojan } from '../schemas/singbox/trojan.ts'
+import { convertDialFields, convertNetwork } from './common/dial.ts'
+import { convertMultiplex } from './common/multiplex.ts'
+import { convertTls } from './common/tls.ts'
+import { convertTransport } from './common/transport.ts'
 
 export const TrojanPipeline = ClashProxyTrojan.transform((proxy): z.input<typeof SingboxOutboundTrojan> => ({
   type: 'trojan' as const,
@@ -15,5 +18,5 @@ export const TrojanPipeline = ClashProxyTrojan.transform((proxy): z.input<typeof
   // silently produced an unusable config for Trojan over WebSocket/gRPC.
   transport: convertTransport(proxy),
   multiplex: convertMultiplex(proxy.smux),
-  tls: convertTLSTransport(proxy),
+  tls: convertTls(proxy),
 })).pipe(SingboxOutboundTrojan)

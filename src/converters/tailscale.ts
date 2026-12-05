@@ -1,7 +1,7 @@
 import type { z } from 'zod'
-import { ClashProxyTailscale } from '../schemas/clash.ts'
-import { SingboxEndpointTailscale } from '../schemas/singbox.ts'
-import { convertDialFields } from './shared.ts'
+import { ClashProxyTailscale } from '../schemas/clash/tailscale.ts'
+import { SingboxEndpointTailscale } from '../schemas/singbox/tailscale.ts'
+import { convertDialFields } from './common/dial.ts'
 
 /**
  * Tailscale converts to an `endpoints` entry. It has no `network` field: the dial fields

@@ -1,7 +1,8 @@
 import { z } from 'zod'
-import { ClashProxyHysteria2 } from '../schemas/clash.ts'
-import { SingboxOutboundHysteria2 } from '../schemas/singbox.ts'
-import { convertDialFields, convertNetwork, convertTLSTransport } from './shared.ts'
+import { ClashProxyHysteria2 } from '../schemas/clash/hysteria2.ts'
+import { SingboxOutboundHysteria2 } from '../schemas/singbox/hysteria2.ts'
+import { convertDialFields, convertNetwork } from './common/dial.ts'
+import { convertTls } from './common/tls.ts'
 
 /**
  * Clash writes speeds as free-form strings such as `"100 Mbps"`; sing-box wants a number.
@@ -18,8 +19,8 @@ const Mbps = z
 /**
  * `"443,8443"`, `"443/8443"` and `"1000-2000"` all describe port sets/ranges.
  *
- * sing-box takes ranges only, so a lone port widens to `"443:443"` — left bare it fails
- * with "bad port range: 443".
+ * sing-box takes ranges only, so a lone port widens to `"443:443"`; left bare it fails
+ * with "bad port range: 443"
  */
 const ServerPorts = z
   .string()
@@ -50,5 +51,5 @@ export const Hysteria2Pipeline = ClashProxyHysteria2.transform((proxy): z.input<
     proxy.obfs === undefined || proxy['obfs-password'] === undefined
       ? undefined
       : { type: proxy.obfs, password: proxy['obfs-password'] },
-  tls: convertTLSTransport(proxy),
+  tls: convertTls(proxy),
 })).pipe(SingboxOutboundHysteria2)

@@ -1,8 +1,8 @@
 import { Buffer } from 'node:buffer'
 import { z } from 'zod'
-import { ClashProxyWireGuard } from '../schemas/clash.ts'
-import { SingboxEndpointWireGuard } from '../schemas/singbox.ts'
-import { convertDialFields } from './shared.ts'
+import { ClashProxyWireGuard } from '../schemas/clash/wireguard.ts'
+import { SingboxEndpointWireGuard } from '../schemas/singbox/wireguard.ts'
+import { convertDialFields } from './common/dial.ts'
 
 type WireGuardProxy = z.infer<typeof ClashProxyWireGuard>
 type WireGuardEndpoint = z.input<typeof SingboxEndpointWireGuard>

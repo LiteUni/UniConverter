@@ -1,7 +1,7 @@
 import type { z } from 'zod'
-import { ClashProxySSH } from '../schemas/clash.ts'
-import { SingboxOutboundSSH } from '../schemas/singbox.ts'
-import { convertDialFields } from './shared.ts'
+import { ClashProxySSH } from '../schemas/clash/ssh.ts'
+import { SingboxOutboundSSH } from '../schemas/singbox/ssh.ts'
+import { convertDialFields } from './common/dial.ts'
 
 export const SSHPipeline = ClashProxySSH.transform((proxy): z.input<typeof SingboxOutboundSSH> => ({
   type: 'ssh' as const,

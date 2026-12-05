@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { ClashProxySocks5 } from '../schemas/clash.ts'
-import { SingboxOutboundSocks } from '../schemas/singbox.ts'
-import { convertDialFields, convertNetwork } from './shared.ts'
+import { ClashProxySocks5 } from '../schemas/clash/socks.ts'
+import { SingboxOutboundSocks } from '../schemas/singbox/socks.ts'
+import { convertDialFields, convertNetwork } from './common/dial.ts'
 
 export const Socks5Pipeline = ClashProxySocks5.transform((proxy, ctx): z.input<typeof SingboxOutboundSocks> => {
   if (proxy.tls === true) {

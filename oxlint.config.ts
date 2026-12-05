@@ -3,6 +3,7 @@ import oxlint from '@mzwing/oxc-config'
 const config = oxlint({
   type: 'lib',
   typescript: true,
+  antislop: true,
 })
 
 export default {
@@ -10,10 +11,8 @@ export default {
   overrides: [
     ...(config.overrides ?? []),
     {
-      // The shared config waives this rule for CLI entries, but recognises them by name
-      // (`cli.ts`, `cli/`). This package's entry is `src/index.ts` so that it matches the
-      // `dist/index.mjs` it builds to, which the glob misses. Top-level await is safe here
-      // for the reason the rule exists: the file is a bin entry that nothing imports.
+      // The shared config only waives this rule for `cli.ts` and `cli/`. This bin entry is
+      // `src/index.ts` to match `dist/index.mjs`, and nothing imports it
       files: ['src/index.ts'],
       rules: { 'antfu/no-top-level-await': 'off' },
     },

@@ -1,6 +1,6 @@
 import type { z } from 'zod'
-import { ClashProxyReject } from '../schemas/clash.ts'
-import { SingboxOutboundBlock } from '../schemas/singbox.ts'
+import { ClashProxyReject } from '../schemas/clash/reject.ts'
+import { SingboxOutboundBlock } from '../schemas/singbox/block.ts'
 
 /**
  * sing-box's `block` outbound takes no fields at all, so mihomo's dial options are

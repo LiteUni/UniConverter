@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { ClashProxySnell } from '../schemas/clash.ts'
-import { SingboxOutboundSnell } from '../schemas/singbox.ts'
-import { convertDialFields, convertNetwork } from './shared.ts'
+import { ClashProxySnell } from '../schemas/clash/snell.ts'
+import { SingboxOutboundSnell } from '../schemas/singbox/snell.ts'
+import { convertDialFields, convertNetwork } from './common/dial.ts'
 
 /**
  * mihomo speaks Snell v1-v5 while sing-box implements v4 and v6, so only version 4

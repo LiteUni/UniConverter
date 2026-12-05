@@ -1,4 +1,4 @@
-import type { SingboxAnyEndpoint, SingboxAnyOutbound } from '../schemas/singbox.ts'
+import type { SingboxAnyEndpoint, SingboxAnyOutbound } from '../schemas/singbox/config.ts'
 
 /**
  * What a single Clash proxy converts into.
@@ -11,7 +11,7 @@ import type { SingboxAnyEndpoint, SingboxAnyOutbound } from '../schemas/singbox.
  *   Clash folds it into the inner proxy as a plugin.
  */
 export interface ConvertedProxy {
-  /** The tag proxy groups should reference — never an auxiliary outbound. */
+  /** The tag proxy groups should reference, never an auxiliary outbound */
   tag: string
   outbounds: SingboxAnyOutbound[]
   endpoints: SingboxAnyEndpoint[]

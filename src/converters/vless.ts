@@ -1,7 +1,10 @@
 import type { z } from 'zod'
-import { ClashProxyVLESS } from '../schemas/clash.ts'
-import { SingboxOutboundVLESS } from '../schemas/singbox.ts'
-import { convertDialFields, convertMultiplex, convertNetwork, convertTLSTransport, convertTransport } from './shared.ts'
+import { ClashProxyVLESS } from '../schemas/clash/vless.ts'
+import { SingboxOutboundVLESS } from '../schemas/singbox/vless.ts'
+import { convertDialFields, convertNetwork } from './common/dial.ts'
+import { convertMultiplex } from './common/multiplex.ts'
+import { convertTls } from './common/tls.ts'
+import { convertTransport } from './common/transport.ts'
 
 /** The only flow sing-box implements. */
 export const VLESS_FLOW = 'xtls-rprx-vision'
@@ -37,5 +40,5 @@ export const VLESSPipeline = ClashProxyVLESS.transform((proxy): z.input<typeof S
   multiplex: convertMultiplex(proxy.smux),
   // REALITY implies TLS even when `tls: true` is absent, which is how many
   // VLESS+REALITY subscriptions are written.
-  tls: usesTLS(proxy) ? convertTLSTransport(proxy) : undefined,
+  tls: usesTLS(proxy) ? convertTls(proxy) : undefined,
 })).pipe(SingboxOutboundVLESS)

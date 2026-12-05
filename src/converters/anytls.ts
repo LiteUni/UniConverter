@@ -1,7 +1,8 @@
 import type { z } from 'zod'
-import { ClashProxyAnyTls } from '../schemas/clash.ts'
-import { SingboxOutboundAnyTls } from '../schemas/singbox.ts'
-import { convertDialFields, convertTLSTransport } from './shared.ts'
+import { ClashProxyAnyTls } from '../schemas/clash/anytls.ts'
+import { SingboxOutboundAnyTls } from '../schemas/singbox/anytls.ts'
+import { convertDialFields } from './common/dial.ts'
+import { convertTls } from './common/tls.ts'
 
 /** Clash expresses these intervals as bare seconds; sing-box wants a duration string. */
 function durationSeconds(seconds: number | undefined): string | undefined {
@@ -18,7 +19,7 @@ export const AnyTlsPipeline = ClashProxyAnyTls.transform((proxy): z.input<typeof
   // sing-box aborts with "tcp_fast_open is not supported with anytls outbound".
   tcp_fast_open: undefined,
   password: proxy.password,
-  tls: convertTLSTransport(proxy),
+  tls: convertTls(proxy),
   idle_session_check_interval: durationSeconds(proxy['idle-session-check-interval']),
   idle_session_timeout: durationSeconds(proxy['idle-session-timeout']),
   min_idle_session: proxy['min-idle-session'],
