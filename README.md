@@ -246,8 +246,7 @@ $ corepack enable
 $ pnpm install
 ```
 
-With devenv (and direnv), the Node.js + corepack environment is provisioned automatically
-on entering the project directory — see [`devenv.nix`](./devenv.nix).
+With devenv (via shell hook or `devenv shell`), Node.js and pnpm are provisioned from [`devenv.nix`](./devenv.nix).
 
 ### Tasks
 
