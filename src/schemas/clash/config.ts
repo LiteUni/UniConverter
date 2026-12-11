@@ -1,4 +1,21 @@
 import { z } from 'zod'
+import { ClashProxyAnyTls } from './anytls.ts'
+import { ClashProxyDirect } from './direct.ts'
+import { ClashProxyHttp } from './http.ts'
+import { ClashProxyHysteria } from './hysteria.ts'
+import { ClashProxyHysteria2 } from './hysteria2.ts'
+import { ClashProxyOpenVPN } from './openvpn.ts'
+import { ClashProxyReject } from './reject.ts'
+import { ClashProxyShadowsocks } from './shadowsocks.ts'
+import { ClashProxySnell } from './snell.ts'
+import { ClashProxySocks5 } from './socks.ts'
+import { ClashProxySSH } from './ssh.ts'
+import { ClashProxyTailscale } from './tailscale.ts'
+import { ClashProxyTrojan } from './trojan.ts'
+import { ClashProxyTUIC } from './tuic.ts'
+import { ClashProxyVLESS } from './vless.ts'
+import { ClashProxyVmess } from './vmess.ts'
+import { ClashProxyWireGuard } from './wireguard.ts'
 
 /**
  * Lenient shape used to identify a proxy before protocol-specific parsing.
@@ -35,3 +52,30 @@ export const Clash = z.looseObject({
 export const ClashConfigProbe = z.looseObject({
   proxies: z.array(z.unknown()),
 })
+
+const proxySchemas: ReadonlyMap<string, z.ZodObject<z.core.$ZodShape, z.core.$ZodObjectConfig>> = new Map(
+  [
+    ClashProxyAnyTls,
+    ClashProxyDirect,
+    ClashProxyHttp,
+    ClashProxyHysteria,
+    ClashProxyHysteria2,
+    ClashProxyOpenVPN,
+    ClashProxyReject,
+    ClashProxyShadowsocks,
+    ClashProxySnell,
+    ClashProxySocks5,
+    ClashProxySSH,
+    ClashProxyTailscale,
+    ClashProxyTrojan,
+    ClashProxyTUIC,
+    ClashProxyVLESS,
+    ClashProxyVmess,
+    ClashProxyWireGuard,
+  ].map(schema => [schema.shape.type.value, schema]),
+)
+
+/** Protocol-specific schema for known types, falling back to `ClashProxyRaw` so unknown proxies still keep string fields */
+export function clashProxySchema(type: unknown): z.ZodObject<z.core.$ZodShape, z.core.$ZodObjectConfig> {
+  return (typeof type === 'string' ? proxySchemas.get(type) : undefined) ?? ClashProxyRaw
+}

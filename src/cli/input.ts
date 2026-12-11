@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import * as yaml from 'yaml'
+import { parseYaml } from './yaml.ts'
 
 /** `URL.parse` handles casing and malformed input that a prefix test would get wrong. */
 export function isHttpUrl(input: string): boolean {
@@ -31,7 +31,7 @@ export function parseDocument(content: string, source: string): object {
     parsed = JSON.parse(content)
   } catch {
     try {
-      parsed = yaml.parse(content)
+      parsed = parseYaml(content)
     } catch (error) {
       throw new Error(`Could not parse ${source} as JSON or YAML: ${errorMessage(error)}`)
     }
