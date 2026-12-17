@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import * as yaml from 'yaml'
 import { convert } from '../../src/convert/convert.ts'
+import { annotateEntryGeo } from '../../src/geo/annotate.ts'
 import {
   minimalClashConfig,
   minimalShadowsocksProxy,
@@ -413,7 +414,9 @@ const BASE64 = 'fqFbls4eTUx2y/SO6G6nzKCWU75OmCwFTFbaNHsLlzg='
 
 function tlsOf(config: SingboxConfig, tag: string): SingboxTlsInput | undefined {
   const outbound = config.outbounds!.find(entry => entry.tag === tag)
-  return outbound !== undefined && 'tls' in outbound ? outbound.tls : undefined
+  return outbound !== undefined && 'tls' in outbound && outbound.tls !== undefined && 'enabled' in outbound.tls
+    ? outbound.tls
+    : undefined
 }
 
 function pinned(fingerprint: string): { tls: SingboxTlsInput | undefined; warnings: string[] } {
@@ -455,5 +458,92 @@ describe('fingerprint pinning end to end', () => {
 
     expect(tlsOf(config, 'ss-01')).toBeUndefined()
     expect(warnings).toEqual([])
+  })
+})
+
+describe('hiddify variant end to end', () => {
+  it('converts Hiddify protocols and extensions with domain resolver and entry geo annotation', async () => {
+    const clash = {
+      proxies: [
+        {
+          name: 'mieru-01',
+          type: 'mieru',
+          server: 'mieru.example.com',
+          'port-range': '2012-2022',
+          transport: 'TCP',
+          username: 'alice',
+          password: 'secret',
+          'ip-version': 'ipv4-prefer',
+        },
+        {
+          name: 'sudoku-01',
+          type: 'sudoku',
+          server: '1.2.3.4',
+          port: 8443,
+          key: 'key',
+        },
+        {
+          name: 'sq-01',
+          type: 'shadowquic',
+          server: '1.2.3.4',
+          port: 443,
+          username: 'u',
+          password: 'p',
+        },
+        {
+          name: 'tt-01',
+          type: 'trusttunnel',
+          server: 'vpn.example.com',
+          port: 443,
+          username: 'u',
+          password: 'p',
+        },
+        {
+          name: 'masque-01',
+          type: 'masque',
+          server: '162.159.198.2',
+          port: 443,
+          'private-key': 'priv',
+          ip: '172.16.0.2/32',
+        },
+        {
+          name: 'awg-01',
+          type: 'wireguard',
+          'private-key': 'priv',
+          'public-key': 'pub',
+          ip: '10.0.0.2',
+          server: '1.2.3.4',
+          port: 51820,
+          'amnezia-wg-option': { jc: 3, s1: 10 },
+        },
+      ],
+    }
+
+    const geoWarnings = await annotateEntryGeo(clash, {
+      locate: address => (address === '162.159.198.2' ? 'US' : 'JP'),
+      resolver: async () => Promise.resolve('1.2.3.4'),
+    })
+    expect(geoWarnings).toEqual([])
+
+    const { config, warnings } = convert(
+      clash,
+      {},
+      {
+        variant: 'hiddify',
+        outbound: { domainresolver: { tag: 'dns-out' } },
+      },
+    )
+
+    expect(warnings).toEqual([])
+    const mieruOut = outboundNamed(config, 'mieru-01|IN-JP') as { domain_resolver?: unknown; type: string }
+    expect(mieruOut.type).toBe('mieru')
+    expect(mieruOut.domain_resolver).toEqual({ server: 'dns-out', strategy: 'prefer_ipv4' })
+
+    expect(config.outbounds!.map(entry => entry.tag)).toEqual(
+      expect.arrayContaining(['mieru-01|IN-JP', 'sudoku-01|IN-JP', 'sq-01|IN-JP', 'tt-01|IN-JP', 'masque-01|IN-US']),
+    )
+    expect(config.endpoints?.map(entry => ({ tag: entry.tag, type: entry.type }))).toEqual([
+      { tag: 'awg-01|IN-JP', type: 'awg' },
+    ])
   })
 })

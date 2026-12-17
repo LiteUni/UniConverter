@@ -107,6 +107,37 @@ ${CLASH_YAML.slice('proxies:\n'.length)}`,
     const config = JSON.parse(stdout.join('')) as { outbounds: { tag: string }[] }
     expect(config.outbounds.map(outbound => outbound.tag)).toContain('test-ss')
   })
+
+  it('converts Hiddify protocols only when --variant hiddify is passed', async () => {
+    const dir = await makeTempDir()
+    const input = join(dir, 'hiddify.yaml')
+    await writeFile(
+      input,
+      `proxies:
+  - name: test-mieru
+    type: mieru
+    server: 1.2.3.4
+    port: 8443
+    transport: TCP
+    username: alice
+    password: secret
+${CLASH_YAML.slice('proxies:\n'.length)}`,
+    )
+
+    const defaultStreams = captureStreams()
+    const defaultCode = await main(['convert', input])
+    expect(defaultCode).toBe(0)
+    expect(defaultStreams.stderr.join('')).toContain('Skipping proxy "test-mieru"')
+    const defaultConfig = JSON.parse(defaultStreams.stdout.join('')) as { outbounds: { tag: string }[] }
+    expect(defaultConfig.outbounds.map(outbound => outbound.tag)).not.toContain('test-mieru')
+
+    const hiddifyStreams = captureStreams()
+    const hiddifyCode = await main(['convert', input, '--variant', 'hiddify'])
+    expect(hiddifyCode).toBe(0)
+    expect(hiddifyStreams.stderr.join('')).toBe('')
+    const hiddifyConfig = JSON.parse(hiddifyStreams.stdout.join('')) as { outbounds: { tag: string }[] }
+    expect(hiddifyConfig.outbounds.map(outbound => outbound.tag)).toContain('test-mieru')
+  })
 })
 
 describe('failures', () => {
@@ -175,5 +206,14 @@ describe('failures', () => {
 
     expect(code).toBe(2)
     expect(stderr.join('')).toContain("'convert'")
+  })
+
+  it('rejects an unknown --variant value', async () => {
+    const input = await makeClashInput()
+    const { stderr } = captureStreams()
+    const code = await main(['convert', input, '--variant', 'unknown'])
+
+    expect(code).toBe(2)
+    expect(stderr.join('')).toContain("'--variant'")
   })
 })

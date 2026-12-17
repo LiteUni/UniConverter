@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { parseDocument } from '../../src/cli/input.ts'
 import { parseYaml } from '../../src/cli/yaml.ts'
 import { convert } from '../../src/convert/convert.ts'
-import { ProxyToOutbound } from '../../src/converters/index.ts'
+import { ProxyToOutbound, proxyToOutbound } from '../../src/converters/index.ts'
 import { ClashProxyRaw, clashProxySchema } from '../../src/schemas/clash/config.ts'
 
 function parseClashYaml(content: string): { proxies: Record<string, unknown>[] } {
@@ -151,12 +151,43 @@ describe('parseYaml / clash scalar preservation', () => {
   it('preserves base string fields on unknown proxy types via ClashProxyRaw', () => {
     const parsed = parseClashYaml(`proxies:
   - name: 007
-    type: mieru
+    type: zerotier
     server: 1.2.3.4
     port: 443
 `)
 
-    expect(parsed.proxies[0]).toMatchObject({ name: '007', type: 'mieru', port: 443 })
+    expect(parsed.proxies[0]).toMatchObject({ name: '007', type: 'zerotier', port: 443 })
+  })
+
+  it('preserves unquoted numeric strings on mieru, sudoku, and wireguard amnezia-wg-option fields', () => {
+    const parsed = parseClashYaml(`proxies:
+  - name: mieru-node
+    type: mieru
+    server: 1.2.3.4
+    port: 8443
+    transport: TCP
+    username: 001
+    password: 007
+  - name: sudoku-node
+    type: sudoku
+    server: 1.2.3.4
+    port: 8443
+    key: 0123
+  - name: awg-node
+    type: wireguard
+    private-key: cHJpdmF0ZS1rZXk=
+    public-key: cHVibGljLWtleQ==
+    ip: 10.0.0.2
+    amnezia-wg-option:
+      h1: 1111111
+      rekey-after-time: 120
+`)
+
+    expect(parsed.proxies[0]).toMatchObject({ username: '001', password: '007' })
+    expect(parsed.proxies[1]).toMatchObject({ key: '0123' })
+    expect(parsed.proxies[2]).toMatchObject({
+      'amnezia-wg-option': { h1: '1111111', 'rekey-after-time': '120' },
+    })
   })
 
   it('keeps numeric, boolean, null, empty, explicitly tagged, and .inf values intact', () => {
@@ -235,12 +266,15 @@ proxies:
     expect(() => parseDocument('proxies: [unclosed', 'bad.yaml')).toThrow(/Could not parse bad\.yaml as JSON or YAML/)
   })
 
-  it('keeps clashProxySchema registered for every protocol in ProxyToOutbound', () => {
-    const union = unwrapPipeline(ProxyToOutbound)
+  it.each([
+    ['upstream', ProxyToOutbound, 17],
+    ['hiddify', proxyToOutbound('hiddify'), 22],
+  ] as const)('keeps clashProxySchema registered for every %s protocol', (_, pipeline, count) => {
+    const union = unwrapPipeline(pipeline)
     expect(union).toBeInstanceOf(z.ZodUnion)
     const branches = (union as z.ZodUnion).options
 
-    expect(branches).toHaveLength(17)
+    expect(branches).toHaveLength(count)
     for (const branch of branches) {
       const schema = unwrapPipeline(branch)
       expect(schema).toBeInstanceOf(z.ZodObject)

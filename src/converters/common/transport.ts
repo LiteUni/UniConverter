@@ -5,7 +5,9 @@ import type { SingboxTransportInput } from '../../schemas/singbox/common/transpo
  * Map the Clash `*-opts` transport blocks onto a sing-box transport, if any apply.
  * Used by Vmess, VLESS and Trojan; sing-box's Trojan outbound takes a `transport` too
  */
-export function convertTransport(proxy: ClashProxyBaseTransportInput): SingboxTransportInput | undefined {
+export function convertTransport(
+  proxy: Omit<ClashProxyBaseTransportInput, 'network'>,
+): SingboxTransportInput | undefined {
   const httpOpts = proxy['http-opts']
   if (httpOpts !== undefined) {
     return {

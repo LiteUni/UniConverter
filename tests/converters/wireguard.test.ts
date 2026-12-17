@@ -1,5 +1,5 @@
 import { convert } from '../../src/convert/convert.ts'
-import { WireGuardPipeline } from '../../src/converters/wireguard.ts'
+import { createWireGuardPipeline, WireGuardPipeline } from '../../src/converters/wireguard.ts'
 
 describe('wireguard pipeline', () => {
   const base = {
@@ -84,5 +84,64 @@ describe('wireguard pipeline', () => {
     })
 
     expect(config.endpoints).toBeUndefined()
+  })
+
+  it('converts amnezia-wg-option to an awg endpoint under hiddify and rejects it under upstream', () => {
+    const hiddifyPipeline = createWireGuardPipeline('hiddify')
+    const amneziaProxy = {
+      ...base,
+      'pre-shared-key': 'cHNr',
+      'amnezia-wg-option': {
+        jc: 4,
+        jmin: 40,
+        jmax: 70,
+        s1: 15,
+        s2: 18,
+        h1: 1111111,
+        h2: '2222222',
+        h3: '3333333',
+        h4: '4444444',
+        i1: '<b 0xc0ffee>',
+        'random-trailers': true,
+      },
+    }
+
+    const upstreamResult = WireGuardPipeline.safeParse(amneziaProxy)
+    expect(upstreamResult.success).toBe(false)
+    expect(upstreamResult.error?.issues[0]?.message).toContain('--variant hiddify')
+
+    const hiddifyResult = hiddifyPipeline.parse(amneziaProxy)
+    expect(hiddifyResult).toMatchObject({
+      type: 'awg',
+      tag: 'wg-01',
+      awg: {
+        jc: 4,
+        jmin: 40,
+        jmax: 70,
+        s1: 15,
+        s2: 18,
+        h1: '1111111',
+        h2: '2222222',
+        h3: '3333333',
+        h4: '4444444',
+        i1: '<b 0xc0ffee>',
+        random_trailers: true,
+      },
+      peers: [
+        {
+          public_key: 'cHVibGljLWtleQ==',
+          preshared_key: 'cHNr',
+        },
+      ],
+    })
+  })
+
+  it('keeps an empty amnezia-wg-option as a standard wireguard endpoint', () => {
+    const hiddifyPipeline = createWireGuardPipeline('hiddify')
+    const upstreamResult = WireGuardPipeline.parse({ ...base, 'amnezia-wg-option': {} })
+    const hiddifyResult = hiddifyPipeline.parse({ ...base, 'amnezia-wg-option': {} })
+
+    expect(upstreamResult.type).toBe('wireguard')
+    expect(hiddifyResult.type).toBe('wireguard')
   })
 })

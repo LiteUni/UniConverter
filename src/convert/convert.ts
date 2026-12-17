@@ -3,7 +3,7 @@ import type { SingboxAnyEndpoint, SingboxAnyOutbound, SingboxConfig } from '../s
 import type { Options } from './options.ts'
 import type { z } from 'zod'
 import { primaryType } from '../converters/envelope.ts'
-import { ProxyToOutbound } from '../converters/index.ts'
+import { proxyToOutbound } from '../converters/index.ts'
 import { merge } from '../object.ts'
 import { Clash, ClashProxyRaw } from '../schemas/clash/config.ts'
 import { SingboxConfigSchema, SingboxTaggedOutbound } from '../schemas/singbox/config.ts'
@@ -60,6 +60,7 @@ export function convert(clashInput: unknown, singboxInput: unknown = {}, options
   // 1. Convert Clash proxies, skipping (never aborting on) anything unusable.
   const clash = Clash.safeParse(clashInput)
   const proxies = clash.success ? (clash.data.proxies ?? []) : []
+  const converter = proxyToOutbound(options.variant)
   for (const [index, entry] of proxies.entries()) {
     const identity = ClashProxyRaw.safeParse(entry)
     if (!identity.success) {
@@ -68,7 +69,7 @@ export function convert(clashInput: unknown, singboxInput: unknown = {}, options
     }
 
     const proxy = identity.data
-    const converted = ProxyToOutbound.safeParse(entry)
+    const converted = converter.safeParse(entry)
     if (!converted.success) {
       warnings.push(`Skipping proxy "${proxy.name}" (type: ${proxy.type}): ${firstIssue(converted.error)}`)
       continue

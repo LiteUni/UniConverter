@@ -15,4 +15,19 @@ export const SingboxOutboundVmess = SingboxOutboundBaseTLS.extend({
   packet_encoding: z.enum(['packetaddr', 'xudp']).optional(),
   multiplex: SingboxMultiplex.optional(),
   transport: SingboxTransport.optional(),
+  finalmask: z
+    .object({
+      udp: z.array(
+        z.object({
+          type: z.literal('mkcp-legacy'),
+          settings: z
+            .object({
+              header: z.string().optional(),
+              value: z.string().optional(),
+            })
+            .optional(),
+        }),
+      ),
+    })
+    .optional(),
 })

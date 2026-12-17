@@ -1,13 +1,13 @@
 import { z } from 'zod'
 import { ClashProxyBase } from './base.ts'
 
-const ClashRealityOpts = z.object({
+export const ClashRealityOpts = z.object({
   'public-key': z.string(),
   'short-id': z.string().optional(),
   'spider-x': z.string().optional(),
 })
 
-const ClashEchOpts = z.object({
+export const ClashEchOpts = z.object({
   enable: z.boolean(),
   config: z.string().optional(),
   'query-server-name': z.string().optional(),

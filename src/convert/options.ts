@@ -1,4 +1,7 @@
+export type SingboxVariant = 'upstream' | 'hiddify'
+
 export interface Options {
+  variant?: SingboxVariant
   outbound?: {
     domainresolver?: { tag?: string }
     /** Extra proxy groups, each collecting the outbounds whose tag `match` accepts */

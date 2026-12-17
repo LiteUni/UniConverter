@@ -1,7 +1,7 @@
 import type { ClashProxyVLESS as ClashProxyVLESSType } from '../../src/schemas/clash/vless.ts'
 import type { ProxyOutboundWithResolver } from '../fixtures/conversion.ts'
 import type { z } from 'zod'
-import { VLESSPipeline } from '../../src/converters/vless.ts'
+import { createVlessPipeline, VLESSPipeline } from '../../src/converters/vless.ts'
 import { ClashProxyVLESS } from '../../src/schemas/clash/vless.ts'
 import { parseConvert } from '../fixtures/conversion.ts'
 import { minimalVlessProxy, fullVlessProxy } from '../fixtures/proxies.ts'
@@ -254,5 +254,132 @@ describe('vless conversion', () => {
     expect(proxyOut!['flow']).toBe('xtls-rprx-vision')
     expect(proxyOut!['tls']).toBeDefined()
     expect(proxyOut!['transport']).toBeDefined()
+  })
+})
+
+describe('vless hiddify extensions', () => {
+  const hiddifyVless = createVlessPipeline('hiddify')
+
+  it('handles encryption: none on upstream and emits non-none encryption only on hiddify', () => {
+    const encrypted = makeVLESSProxy({ encryption: 'mlkem768x25519plus.random.0rtt.pubkey' })
+
+    expect(VLESSPipeline.parse(makeVLESSProxy({ encryption: 'none' })).encryption).toBeUndefined()
+    const upstream = VLESSPipeline.safeParse(encrypted)
+    expect(upstream.success).toBe(false)
+    expect(upstream.error?.issues[0]?.message).toContain('--variant hiddify')
+
+    const hiddify = hiddifyVless.parse(encrypted)
+    expect(hiddify.encryption).toBe('mlkem768x25519plus.random.0rtt.pubkey')
+  })
+
+  it('rejects xhttp on upstream and converts xhttp with host header, xmux, and download-settings on hiddify', () => {
+    const xhttpProxy = makeVLESSProxy({
+      tls: true,
+      sni: 'up.example.com',
+      network: 'xhttp',
+      'xhttp-opts': {
+        mode: 'packet-up',
+        path: '/xhttp',
+        headers: { Host: 'cdn.example.com', 'X-Custom': '1' },
+        'x-padding-bytes': '100-1000',
+        'uplink-chunk-size': '4096',
+        'reuse-settings': {
+          'max-connections': 3,
+          'h-max-request-times': '600-900',
+        },
+        'download-settings': {
+          server: 'down.example.com',
+          port: 8443,
+          servername: 'down.example.com',
+        },
+      },
+    })
+
+    const upstream = VLESSPipeline.safeParse(xhttpProxy)
+    expect(upstream.success).toBe(false)
+    expect(upstream.error?.issues[0]?.message).toContain('--variant hiddify')
+
+    const result = hiddifyVless.parse(xhttpProxy)
+    expect(result.transport).toMatchObject({
+      type: 'xhttp',
+      mode: 'packet-up',
+      host: 'cdn.example.com',
+      path: '/xhttp',
+      headers: { 'X-Custom': '1' },
+      x_padding_bytes: '100-1000',
+      uplink_chunk_size: 4096,
+      xmux: {
+        max_connections: 3,
+        h_max_request_times: '600-900',
+      },
+      download: {
+        server: 'down.example.com',
+        server_port: 8443,
+        host: 'cdn.example.com',
+        path: '/xhttp',
+        headers: { 'X-Custom': '1' },
+        tls: {
+          enabled: true,
+          server_name: 'down.example.com',
+        },
+      },
+    })
+  })
+
+  it('omits download.tls when download-settings explicitly sets tls: false', () => {
+    const result = hiddifyVless.parse(
+      makeVLESSProxy({
+        tls: true,
+        sni: 'up.example.com',
+        network: 'xhttp',
+        'xhttp-opts': {
+          'download-settings': {
+            server: 'down.example.com',
+            tls: false,
+          },
+        },
+      }),
+    )
+
+    expect(result.transport).toMatchObject({
+      type: 'xhttp',
+      download: {
+        server: 'down.example.com',
+        server_port: 443,
+      },
+    })
+    expect((result.transport as { download?: { tls?: unknown } }).download?.tls).toBeUndefined()
+  })
+
+  it.each([
+    [
+      {
+        mode: 'stream-one' as const,
+        'download-settings': { server: 'down.example.com' },
+      },
+      'stream-one',
+    ],
+    [
+      {
+        'reuse-settings': { 'max-connections': 2, 'max-concurrency': 4 },
+      },
+      'max-connections and max-concurrency',
+    ],
+    [
+      {
+        'uplink-chunk-size': 'abc',
+      },
+      'uplink-chunk-size',
+    ],
+  ])('rejects invalid xhttp-opts %j', (xhttpOpts, message) => {
+    const result = hiddifyVless.safeParse(
+      makeVLESSProxy({
+        network: 'xhttp',
+        'xhttp-opts': xhttpOpts,
+      }),
+    )
+
+    expect(result.success).toBe(false)
+    expect(result.error?.issues[0]?.message).toContain(message)
   })
 })

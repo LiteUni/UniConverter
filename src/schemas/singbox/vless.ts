@@ -9,6 +9,7 @@ export const SingboxOutboundVLESS = SingboxOutboundBaseTLS.extend({
   type: z.literal('vless'),
   uuid: z.string(),
   flow: z.string().optional(),
+  encryption: z.string().optional(),
   packet_encoding: z.enum(['packetaddr', 'xudp']).optional(),
   multiplex: SingboxMultiplex.optional(),
   transport: SingboxTransport.optional(),

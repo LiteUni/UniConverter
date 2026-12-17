@@ -38,11 +38,17 @@ export const convertCommand = command('convert <input...>', {
       delimiter: ',',
       description: 'The name(s) of the selector outbound(s); repeatable, or comma-separated',
     },
+    variant: {
+      type: Types.Enum('upstream', 'hiddify'),
+      default: 'upstream',
+      description: 'Target sing-box variant',
+    },
   },
   run: async ({ args, flags }) => {
     // An empty selector tag list means emit no selector
     const tags = flags.outboundSelectorTag
     const options: Options = {
+      variant: flags.variant,
       outbound: {
         domainresolver: { tag: flags.outboundDomainresolverTag },
         group: flags.outboundGroup,

@@ -1,19 +1,25 @@
 import type { SingboxOutboundSelector, SingboxOutboundURLTest } from './groups.ts'
 import { z } from 'zod'
 import { SingboxOutboundAnyTls } from './anytls.ts'
+import { SingboxEndpointAwg } from './awg.ts'
 import { SingboxOutboundBlock } from './block.ts'
 import { SingboxOutboundDirect } from './direct.ts'
 import { SingboxOutboundHttp } from './http.ts'
 import { SingboxOutboundHysteria } from './hysteria.ts'
 import { SingboxOutboundHysteria2 } from './hysteria2.ts'
+import { SingboxOutboundMasque } from './masque.ts'
+import { SingboxOutboundMieru } from './mieru.ts'
 import { SingboxEndpointOpenVPNClient } from './openvpn.ts'
+import { SingboxOutboundShadowQuic } from './shadowquic.ts'
 import { SingboxOutboundShadowsocks } from './shadowsocks.ts'
 import { SingboxOutboundShadowTLS } from './shadowtls.ts'
 import { SingboxOutboundSnell } from './snell.ts'
 import { SingboxOutboundSocks } from './socks.ts'
 import { SingboxOutboundSSH } from './ssh.ts'
+import { SingboxOutboundSudoku } from './sudoku.ts'
 import { SingboxEndpointTailscale } from './tailscale.ts'
 import { SingboxOutboundTrojan } from './trojan.ts'
+import { SingboxOutboundTrustTunnel } from './trusttunnel.ts'
 import { SingboxOutboundTUIC } from './tuic.ts'
 import { SingboxOutboundVLESS } from './vless.ts'
 import { SingboxOutboundVmess } from './vmess.ts'
@@ -26,18 +32,24 @@ const SingboxOutbounds = z.discriminatedUnion('type', [
   SingboxOutboundHttp,
   SingboxOutboundHysteria,
   SingboxOutboundHysteria2,
+  SingboxOutboundMasque,
+  SingboxOutboundMieru,
+  SingboxOutboundShadowQuic,
   SingboxOutboundShadowsocks,
   SingboxOutboundShadowTLS,
   SingboxOutboundSnell,
   SingboxOutboundSocks,
   SingboxOutboundSSH,
+  SingboxOutboundSudoku,
   SingboxOutboundTrojan,
+  SingboxOutboundTrustTunnel,
   SingboxOutboundTUIC,
   SingboxOutboundVmess,
   SingboxOutboundVLESS,
 ])
 
 const SingboxEndpoints = z.discriminatedUnion('type', [
+  SingboxEndpointAwg,
   SingboxEndpointWireGuard,
   SingboxEndpointTailscale,
   SingboxEndpointOpenVPNClient,

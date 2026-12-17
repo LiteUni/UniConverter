@@ -4,14 +4,19 @@ import { ClashProxyDirect } from './direct.ts'
 import { ClashProxyHttp } from './http.ts'
 import { ClashProxyHysteria } from './hysteria.ts'
 import { ClashProxyHysteria2 } from './hysteria2.ts'
+import { ClashProxyMasque } from './masque.ts'
+import { ClashProxyMieru } from './mieru.ts'
 import { ClashProxyOpenVPN } from './openvpn.ts'
 import { ClashProxyReject } from './reject.ts'
+import { ClashProxyShadowQuic } from './shadowquic.ts'
 import { ClashProxyShadowsocks } from './shadowsocks.ts'
 import { ClashProxySnell } from './snell.ts'
 import { ClashProxySocks5 } from './socks.ts'
 import { ClashProxySSH } from './ssh.ts'
+import { ClashProxySudoku } from './sudoku.ts'
 import { ClashProxyTailscale } from './tailscale.ts'
 import { ClashProxyTrojan } from './trojan.ts'
+import { ClashProxyTrustTunnel } from './trusttunnel.ts'
 import { ClashProxyTUIC } from './tuic.ts'
 import { ClashProxyVLESS } from './vless.ts'
 import { ClashProxyVmess } from './vmess.ts'
@@ -60,14 +65,19 @@ const proxySchemas: ReadonlyMap<string, z.ZodObject<z.core.$ZodShape, z.core.$Zo
     ClashProxyHttp,
     ClashProxyHysteria,
     ClashProxyHysteria2,
+    ClashProxyMasque,
+    ClashProxyMieru,
     ClashProxyOpenVPN,
     ClashProxyReject,
+    ClashProxyShadowQuic,
     ClashProxyShadowsocks,
     ClashProxySnell,
     ClashProxySocks5,
     ClashProxySSH,
+    ClashProxySudoku,
     ClashProxyTailscale,
     ClashProxyTrojan,
+    ClashProxyTrustTunnel,
     ClashProxyTUIC,
     ClashProxyVLESS,
     ClashProxyVmess,

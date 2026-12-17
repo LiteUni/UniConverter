@@ -8,30 +8,32 @@ Convert [Clash](https://github.com/MetaCubeX/mihomo) configurations to [sing-box
 
 #### Protocols
 
-| Clash type  | Status | Note                                                                 |
-| ----------- | ------ | -------------------------------------------------------------------- |
-| `anytls`    | O      |                                                                      |
-| `direct`    | O      |                                                                      |
-| `http`      | O      | sing-box limitation: layer tls not supported                         |
-| `hysteria`  | O      | sing-box limitation: protocol `faketcp`/`wechat-video` not supported |
-| `hysteria2` | O      |                                                                      |
-| `openvpn`   | ?      | TLS mode only, as an `endpoints` entry; TAP devices unsupported      |
-| `reject`    | O      | Becomes a `block` outbound                                           |
-| `snell`     | ?      | Only version 4: sing-box implements 4 and 6, mihomo speaks 1-5       |
-| `socks5`    | O      | sing-box limitation: layer tls not supported                         |
-| `ss`        | O      | Including `plugin: shadow-tls` — see below                           |
-| `ssh`       | O      |                                                                      |
-| `tailscale` | O      | Emitted as an `endpoints` entry — see below                          |
-| `trojan`    | ?      | Trojan-Go features not implemented                                   |
-| `tuic`      | O      |                                                                      |
-| `vmess`     | O      | sing-box limitation: protocol tcp not supported                      |
-| `vless`     | O      | sing-box limitation: protocol tcp not supported                      |
-| `wireguard` | O      | Emitted as an `endpoints` entry — see below                          |
+| Clash type    | Status | Note                                                                                                   |
+| ------------- | ------ | ------------------------------------------------------------------------------------------------------ |
+| `anytls`      | O      |                                                                                                        |
+| `direct`      | O      |                                                                                                        |
+| `http`        | O      | sing-box limitation: layer tls not supported                                                           |
+| `hysteria`    | O      | sing-box limitation: protocol `faketcp`/`wechat-video` not supported                                   |
+| `hysteria2`   | O      |                                                                                                        |
+| `masque`      | O      | Requires `--variant hiddify`                                                                           |
+| `mieru`       | O      | Requires `--variant hiddify`                                                                           |
+| `openvpn`     | ?      | TLS mode only, as an `endpoints` entry; TAP devices unsupported                                        |
+| `reject`      | O      | Becomes a `block` outbound                                                                             |
+| `shadowquic`  | O      | Requires `--variant hiddify`                                                                           |
+| `snell`       | ?      | Only version 4: sing-box implements 4 and 6, mihomo speaks 1-5                                         |
+| `socks5`      | O      | sing-box limitation: layer tls not supported                                                           |
+| `ss`          | O      | Including `plugin: shadow-tls` — see below                                                             |
+| `ssh`         | O      |                                                                                                        |
+| `sudoku`      | O      | Requires `--variant hiddify`                                                                           |
+| `tailscale`   | O      | Emitted as an `endpoints` entry — see below                                                            |
+| `trojan`      | ?      | Trojan-Go features not implemented                                                                     |
+| `trusttunnel` | O      | Requires `--variant hiddify`                                                                           |
+| `tuic`        | O      |                                                                                                        |
+| `vmess`       | O      | sing-box limitation: protocol tcp not supported                                                        |
+| `vless`       | O      | sing-box limitation: protocol tcp not supported                                                        |
+| `wireguard`   | O      | Emitted as an `endpoints` entry — see below; `amnezia-wg-option` emits `awg` under `--variant hiddify` |
 
-That is every mihomo proxy type sing-box can express. The rest have no counterpart:
-`mieru`, `sudoku`, `shadowquic`, `masque`, `trusttunnel`, `gost-relay`, `zerotier`,
-`rematch`, plus two sing-box removed outright — `ssr` (removed in 1.6.0) and `dns`
-(removed in 1.13.0 in favour of route rule actions).
+That is every mihomo proxy type sing-box (or Hiddify's sing-box fork with `--variant hiddify`) can express. The rest have no counterpart: `gost-relay`, `zerotier`, `easytier`, `rematch`, plus two sing-box removed outright — `ssr` (removed in 1.6.0) and `dns` (removed in 1.13.0 in favour of route rule actions).
 
 `direct` and `reject` stay selectable but are kept out of the generated URLTest group:
 URLTest picks the lowest-latency member, and `direct` would always win the race while
@@ -63,18 +65,19 @@ and `dev: tap` is reported as unsupported since sing-box provides TUN only.
 
 #### Options
 
-| Name                | Status | Note                                                                                  |
-| ------------------- | ------ | ------------------------------------------------------------------------------------- |
-| Dial fields         | O      | `udp`/`tfo`/`mptcp`/`interface-name`/`routing-mark`/`dialer-proxy`, on every protocol |
-| Multiplex           | O      | `smux` → `multiplex` (incl. `brutal-opts`), on `ss`/`trojan`/`vmess`/`vless`          |
-| V2Ray transport     | O      | `ws`/`h2`/`http`/`grpc`/`httpupgrade`, on `vmess`/`vless`/`trojan`                    |
-| REALITY             | O      | From `reality-opts`, on every TLS-capable protocol                                    |
-| ECH                 | O      | `ech-opts.config` → `ech.config`, rewrapped as PEM                                    |
-| uTLS fingerprint    | O      | From `client-fingerprint`                                                             |
-| Client certificate  | O      | `certificate` + `private-key` → `client_certificate` + `client_key`                   |
-| UDP packet encoding | O      | `packet-encoding` → `packet_encoding` (`packetaddr`/`xudp`)                           |
-| IP Version          | ?      | `ip-version` → `domain_resolver.strategy`, needs `--outbound-domainresolver-tag`      |
-| Certificate pinning | O      | `fingerprint` → `certificate_sha256`, re-encoded from hex to base64                   |
+| Name                | Status | Note                                                                                                                                  |
+| ------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Dial fields         | O      | `udp`/`tfo`/`mptcp`/`interface-name`/`routing-mark`/`dialer-proxy`, on every protocol                                                 |
+| Multiplex           | O      | `smux` → `multiplex` (incl. `brutal-opts`), on `ss`/`trojan`/`vmess`/`vless`                                                          |
+| V2Ray transport     | O      | `ws`/`h2`/`http`/`grpc`/`httpupgrade`, on `vmess`/`vless`/`trojan`; `xhttp` (`vless`) and `kcp` (`vmess`) require `--variant hiddify` |
+| VLESS encryption    | O      | `encryption` → `encryption`, requires `--variant hiddify`                                                                             |
+| REALITY             | O      | From `reality-opts`, on every TLS-capable protocol                                                                                    |
+| ECH                 | O      | `ech-opts.config` → `ech.config`, rewrapped as PEM                                                                                    |
+| uTLS fingerprint    | O      | From `client-fingerprint`                                                                                                             |
+| Client certificate  | O      | `certificate` + `private-key` → `client_certificate` + `client_key`                                                                   |
+| UDP packet encoding | O      | `packet-encoding` → `packet_encoding` (`packetaddr`/`xudp`)                                                                           |
+| IP Version          | ?      | `ip-version` → `domain_resolver.strategy`, needs `--outbound-domainresolver-tag`                                                      |
+| Certificate pinning | O      | `fingerprint` → `certificate_sha256`, re-encoded from hex to base64                                                                   |
 
 Targets the sing-box `testing` branch (1.15.0-alpha). `domain_strategy` is deliberately
 not emitted: it was deprecated in 1.12.0 and removed in 1.14.0 in favour of
@@ -121,6 +124,8 @@ OPTIONS
       --outbound-selector-tag <string...>
                                    The name(s) of the selector outbound(s);
                                    repeatable, or comma-separated
+      --variant <upstream|hiddify>
+                                   Target sing-box variant  [default: upstream]
 
 GLOBAL OPTIONS
   -q, --quiet                      Suppress non-error output
@@ -142,6 +147,7 @@ $ clash2sing-box convert ./tests/fixtures/clash.yaml -o ./sing-box.json
 $ clash2sing-box convert https://example.com/subscription.yaml ./base.json -o ./sing-box.json
 $ clash2sing-box convert ./tests/fixtures/clash.yaml --outbound-selector-tag proxy,streaming
 $ clash2sing-box convert ./tests/fixtures/clash.yaml --outbound-selector-tag proxy --outbound-selector-tag streaming
+$ clash2sing-box convert ./tests/fixtures/clash.yaml --variant hiddify -o ./sing-box.json
 ```
 
 ### Proxy groups
