@@ -1,41 +1,45 @@
-{
-  config,
-  inputs,
-  lib,
-  pkgs,
-  ...
-}: {
-  overlays = [inputs.js-toolchain-overlay.overlays.default];
-
-  languages = {
-    javascript = {
-      enable = true;
-      package = pkgs.node-bin.lts;
-      pnpm = {
-        enable = true;
-        package = lib.defaultTo pkgs.pnpm-bin.latest (pkgs.pnpm-bin.fromProject ./.);
-      };
-      lsp.enable = false;
-    };
-    typescript = {
-      enable = true;
-      lsp.enable = false;
-    };
+{pkgs, ...}: {
+  languages.rust = {
+    enable = true;
+    channel = "nightly";
+    components = [
+      "rustc"
+      "cargo"
+      "clippy"
+      "rustfmt"
+      "rust-analyzer"
+      "rust-src"
+    ];
+    cranelift.enable = pkgs.stdenv.hostPlatform.isLinux;
+    mold.enable = pkgs.stdenv.hostPlatform.isLinux;
   };
 
-  packages = with pkgs; [
-    oxfmt
-    oxlint
-  ];
+  git-hooks.hooks = {
+    alejandra = {
+      enable = true;
+      excludes = ["^Cargo\\.nix$"];
+    };
+    deadnix = {
+      enable = true;
+      excludes = ["^Cargo\\.nix$"];
+    };
+    statix = {
+      enable = true;
+      excludes = ["^Cargo\\.nix$"];
+    };
+    rustfmt.enable = true;
+    clippy.enable = true;
+  };
 
-  scripts.pnpm-up.exec = let
-    major = lib.versions.major config.languages.javascript.pnpm.package.version;
-    latestInMajor = pkgs.pnpm-bin.majors.${major};
-  in ''
-    pnpm pkg set packageManager=pnpm@${latestInMajor.version}
-    # The wrapper's pm-on-fail=ignore skips recording the pin in pnpm-lock.yaml; running the pinned version avoids pnpm downloading itself
-    ${lib.getExe latestInMajor} install --lockfile-only --pm-on-fail=download
-  '';
+  packages = [
+    pkgs.alejandra
+    pkgs.cargo-nextest
+    pkgs.cargo-pretty
+    pkgs.crate2nix
+    pkgs.deadnix
+    pkgs.sccache
+    pkgs.statix
+  ];
 
   files = let
     mcpServers.devenv = {
@@ -49,10 +53,17 @@
   };
 
   enterTest = ''
-    node --version
-    pnpm --version
-    tsc --version
-    oxlint --version
-    oxfmt --version
+    rustc --version
+    cargo --version
+    cargo nextest --version
+    sccache --version
+    which cargo-pretty
+    crate2nix --version
+    alejandra --version
+    deadnix --version
+    statix --help >/dev/null
+    rustfmt --version
+    clippy-driver --version
+    rust-analyzer --version
   '';
 }

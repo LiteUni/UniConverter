@@ -94,43 +94,53 @@ value carries over. A `fingerprint` that is not a hex digest is dropped with a w
 
 ```shell
 $ clash2sing-box convert --help
-clash2sing-box convert v0.0.1
 Convert Clash and sing-box configurations into one sing-box config
 
-USAGE
-  clash2sing-box convert [options] <input...>
+Usage: clash2sing-box convert [OPTIONS] <input>...
 
-ARGUMENTS
-  <input...>                       Input files or http(s) URLs
+Arguments:
+  <input>...
+          Input files or http(s) URLs
 
-OPTIONS
-  -o, --output <string>            Output file path (default: stdout)
-      --outbound-domainresolver-tag <string>
-                                   The name of the domain resolver, required for
-                                   setting resolver strategy
-      --outbound-entry-geo-db <string>
-                                   Path to a MaxMind Country mmdb; appends
-                                   |IN-<CC> for each proxy's entry address
+Options:
+  -o, --output <STRING>
+          Output file path (default: stdout)
+
+  -q, --quiet
+          Suppress non-error output
+
+      --outbound-domainresolver-tag <STRING>
+          The name of the domain resolver, required for setting resolver strategy
+
+  -v, --verbose
+          Enable verbose debug logging
+
+      --outbound-entry-geo-db <STRING>
+          Path to a MaxMind Country mmdb; appends |IN-<CC> for each proxy's entry address
+
       --outbound-group <tag=regex>
-                                   An extra proxy group as "tag=regex", matched
-                                   against outbound tags; repeatable
-      --outbound-no-urltest <string...>
-                                   Tag(s) to keep out of every URLTest group,
-                                   selectable by hand only; repeatable or
-                                   comma-separated
-      --outbound-selector-default <integer>
-                                   Use the n-th outbound as the default in the
-                                   selector outbound
-      --outbound-selector-tag <string...>
-                                   The name(s) of the selector outbound(s);
-                                   repeatable, or comma-separated
-      --variant <upstream|hiddify>
-                                   Target sing-box variant  [default: upstream]
+          An extra proxy group as "tag=regex", matched against outbound tags; repeatable
 
-GLOBAL OPTIONS
-  -q, --quiet                      Suppress non-error output
-  -v, --verbose                    Enable verbose debug logging
-  -h, --help                       Show help
+      --outbound-no-urltest <STRING...>
+          Tag(s) to keep out of every URLTest group, selectable by hand only; repeatable or comma-separated
+
+      --outbound-selector-default <INTEGER>
+          Use the n-th outbound as the default in the selector outbound
+
+      --outbound-selector-tag <STRING...>
+          The name(s) of the selector outbound(s); repeatable, or comma-separated
+
+      --variant <VARIANT>
+          Target sing-box variant
+
+          Possible values:
+          - upstream: Official upstream sing-box
+          - hiddify:  Hiddify sing-box fork supporting extra protocols and transports
+
+          [default: upstream]
+
+  -h, --help
+          Print help (see a summary with '-h')
 ```
 
 Inputs may be local paths or `http(s)` URLs, and may be Clash YAML/JSON or sing-box JSON.
@@ -143,11 +153,11 @@ sections that the generated outbounds are merged into.
 comma-separated list — the two forms may be mixed.
 
 ```shell
-$ clash2sing-box convert ./tests/fixtures/clash.yaml -o ./sing-box.json
+$ clash2sing-box convert ./crates/clash2sing-box-core/tests/fixtures/clash.yaml -o ./sing-box.json
 $ clash2sing-box convert https://example.com/subscription.yaml ./base.json -o ./sing-box.json
-$ clash2sing-box convert ./tests/fixtures/clash.yaml --outbound-selector-tag proxy,streaming
-$ clash2sing-box convert ./tests/fixtures/clash.yaml --outbound-selector-tag proxy --outbound-selector-tag streaming
-$ clash2sing-box convert ./tests/fixtures/clash.yaml --variant hiddify -o ./sing-box.json
+$ clash2sing-box convert ./crates/clash2sing-box-core/tests/fixtures/clash.yaml --outbound-selector-tag proxy,streaming
+$ clash2sing-box convert ./crates/clash2sing-box-core/tests/fixtures/clash.yaml --outbound-selector-tag proxy --outbound-selector-tag streaming
+$ clash2sing-box convert ./crates/clash2sing-box-core/tests/fixtures/clash.yaml --variant hiddify -o ./sing-box.json
 ```
 
 ### Proxy groups
@@ -167,8 +177,7 @@ $ clash2sing-box convert ./nodes.yaml \
 
 The flag is repeatable and is **not** comma-split, because a pattern may contain a comma.
 It splits on the first `=`, so a pattern may contain one of those too. Patterns are
-compiled without flags, which makes them case-sensitive and keeps `test()` from carrying
-`lastIndex` between candidates.
+compiled without flags, which makes them case-sensitive.
 
 Two behaviours are worth knowing before you point route rules at a group:
 
@@ -232,35 +241,26 @@ Caveats: lookups go through the system resolver, so with a TUN interface up a ho
 resolves the way your proxy sees it; only the first address of a multi-record host is used;
 and a Country database gives you a country, not a city or an ASN.
 
-This is a command line tool, not a library: it exposes no importable entry point, and
-everything under `src/` is an internal free to change between versions.
+This is a command line tool, not a library: internal crates under `crates/` are free to change between versions.
 
 ## Development
 
 ### Requirements
 
-- [Node.js](https://nodejs.org/) >= 24.18
-- [pnpm](https://pnpm.io/) (activated via [corepack](https://nodejs.org/api/corepack.html))
-- [devenv](https://devenv.sh/) (optional, for a reproducible dev shell)
-
-### Setup
-
-```shell
-           # Activate pnpm via corepack (version pinned by the packageManager field)
-$ corepack enable
-           # Install dependencies
-$ pnpm install
-```
-
-With devenv (via shell hook or `devenv shell`), Node.js and pnpm are provisioned from [`devenv.nix`](./devenv.nix).
+- [Rust](https://www.rust-lang.org/) nightly toolchain (with `clippy` and `rustfmt`)
+- [cargo-nextest](https://nexte.st/) (optional, for running tests)
+- [devenv](https://devenv.sh/) (optional, provisions the toolchain and tools from [`devenv.nix`](./devenv.nix))
+- [Nix](https://nixos.org/) with flakes enabled (optional, for building via [`flake.nix`](./flake.nix), [`package.nix`](./package.nix), and [`Cargo.nix`](./Cargo.nix))
 
 ### Tasks
 
 ```shell
-$ pnpm start convert ./tests/fixtures/clash.yaml   # run the CLI from source
-$ pnpm test                               # run the test suite with coverage
-$ pnpm typecheck                          # tsc --noEmit
-$ pnpm lint                               # oxlint
-$ pnpm format                             # oxfmt --write
-$ pnpm build                              # bundle to dist/
+$ devenv shell                                                                         # enter the reproducible dev shell
+$ cargo run -- convert ./crates/clash2sing-box-core/tests/fixtures/clash.yaml          # run the CLI from source
+$ cargo nextest run --workspace                                                        # run the test suite
+$ cargo clippy --workspace --all-targets                                               # lint
+$ cargo fmt --all                                                                      # format
+$ cargo build --release                                                                # build the release binary
+$ crate2nix generate                                                                   # regenerate Cargo.nix after dependency changes
+$ nix build                                                                            # build the packaged binary with Nix
 ```

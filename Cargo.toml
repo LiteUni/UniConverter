@@ -1,0 +1,151 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/clash2sing-box-core",
+    "crates/clash2sing-box-geo",
+    "crates/clash2sing-box",
+]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2024"
+license = "GPL-3.0-only"
+authors = ["mzwing"]
+description = "Clash to sing-box configuration converter"
+repository = "https://github.com/MZWNET/clash2sing-box"
+publish = false
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.release]
+codegen-units = 1
+lto = true
+strip = "symbols"
+
+[workspace.dependencies]
+anyhow = "1"
+base16ct = { version = "1", default-features = false, features = ["alloc"] }
+base64 = { version = "0.23", default-features = false, features = ["alloc"] }
+clap = { version = "4", default-features = false, features = [
+    "derive",
+    "error-context",
+    "help",
+    "std",
+    "suggestions",
+    "usage",
+] }
+clash2sing-box-core = { path = "crates/clash2sing-box-core" }
+clash2sing-box-geo = { path = "crates/clash2sing-box-geo" }
+# hickory-proto 0.26.4 and hickory-resolver 0.26.4 unconditionally enable once_cell/critical-section
+# without supplying a std critical-section implementation.
+critical-section = { version = "1", default-features = false, features = ["std"] }
+fancy-regex = { version = "0.22", default-features = false, features = ["std", "unicode"] }
+hickory-resolver = { version = "0.26", default-features = false, features = ["tokio", "system-config"] }
+maxminddb = { version = "0.34", default-features = false }
+reqwest = { version = "0.13", default-features = false, features = [
+    "brotli",
+    "deflate",
+    "gzip",
+    "http2",
+    "rustls",
+    "system-proxy",
+] }
+saphyr-parser = "0.1"
+serde = { version = "1", default-features = false, features = ["derive", "std"] }
+serde_json = { version = "1", default-features = false, features = ["std", "preserve_order"] }
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1", default-features = false }
+url = "2"
+
+[workspace.lints.rust]
+ambiguous_negative_literals = "warn"
+closure_returning_async_block = "warn"
+deref_into_dyn_supertrait = "warn"
+ffi_unwind_calls = "warn"
+future_incompatible = { level = "warn", priority = -1 }
+let_underscore = { level = "warn", priority = -1 }
+linker_info = "warn"
+macro_use_extern_crate = "warn"
+meta_variable_misuse = "warn"
+missing_abi = "warn"
+missing_copy_implementations = "warn"
+missing_debug_implementations = "warn"
+missing_docs = "warn"
+missing_unsafe_on_extern = "deny"
+non_ascii_idents = "deny"
+nonstandard_style = { level = "warn", priority = -1 }
+redundant_imports = "warn"
+redundant_lifetimes = "warn"
+refining_impl_trait = { level = "warn", priority = -1 }
+rust_2018_idioms = { level = "warn", priority = -1 }
+rust_2024_compatibility = { level = "warn", priority = -1 }
+single_use_lifetimes = "warn"
+trivial_casts = "warn"
+trivial_numeric_casts = "warn"
+unit_bindings = "warn"
+unnameable_types = "warn"
+unreachable_pub = "warn"
+unsafe_attr_outside_unsafe = "deny"
+unsafe_code = "forbid"
+unsafe_op_in_unsafe_fn = "deny"
+unused = { level = "warn", priority = -1 }
+unused_crate_dependencies = "warn"
+unused_import_braces = "warn"
+unused_lifetimes = "warn"
+unused_macro_rules = "warn"
+unused_qualifications = "warn"
+
+[workspace.lints.rustdoc]
+all = { level = "warn", priority = -1 }
+
+[workspace.lints.clippy]
+cargo = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+as_pointer_underscore = "warn"
+as_underscore = "warn"
+assertions_on_result_states = "warn"
+clone_on_ref_ptr = "warn"
+dbg_macro = "warn"
+deref_by_slicing = "warn"
+empty_drop = "warn"
+empty_enum_variants_with_brackets = "warn"
+empty_structs_with_brackets = "warn"
+enum_glob_use = "warn"
+lossy_float_literal = "warn"
+mem_forget = "warn"
+missing_assert_message = "warn"
+multiple_unsafe_ops_per_block = "warn"
+mutex_atomic = "warn"
+needless_for_each = "warn"
+needless_raw_strings = "warn"
+pointer_format = "warn"
+rc_buffer = "warn"
+rc_mutex = "warn"
+# Conflicts with rustc unreachable_pub for crate-internal items in private modules
+redundant_pub_crate = "allow"
+redundant_type_annotations = "warn"
+ref_option = "warn"
+renamed_function_params = "warn"
+rest_pat_in_fully_bound_structs = "warn"
+same_name_method = "warn"
+semicolon_outside_block = "warn"
+str_to_string = "warn"
+string_add = "warn"
+tests_outside_test_module = "warn"
+todo = "warn"
+try_err = "warn"
+undocumented_unsafe_blocks = "deny"
+uninhabited_references = "warn"
+unnecessary_safety_comment = "warn"
+unnecessary_safety_doc = "warn"
+unneeded_field_pattern = "warn"
+unseparated_literal_suffix = "warn"
+unwrap_used = "warn"
+verbose_file_reads = "warn"
+wildcard_imports = "warn"
+wrong_self_convention = "warn"
