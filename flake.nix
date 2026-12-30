@@ -1,5 +1,5 @@
 {
-  description = "Clash to sing-box configuration converter";
+  description = "Universal proxy outbound configuration transpiler";
 
   nixConfig = {
     extra-substituters = ["https://nix-cache.service.mzwing.eu.org"];
@@ -21,7 +21,7 @@
     });
 
     overlays.default = final: _prev: {
-      clash2sing-box = final.callPackage ./package.nix {};
+      uniconverter = final.callPackage ./package.nix {};
     };
   };
 }

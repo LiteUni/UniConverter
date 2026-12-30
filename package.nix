@@ -26,8 +26,8 @@
       );
   };
 in
-  cargoNix.workspaceMembers.clash2sing-box.build.overrideAttrs (old: {
-    name = "clash2sing-box-${workspacePkg.version}";
+  cargoNix.workspaceMembers.uniconverter.build.overrideAttrs (old: {
+    name = "uniconverter-${workspacePkg.version}";
 
     # buildRustCrate's split "lib" output and the binary reference each other, a cycle Nix rejects
     outputs = ["out"];
@@ -42,8 +42,8 @@ in
     doInstallCheck = true;
     installCheckPhase = ''
       runHook preInstallCheck
-      $out/bin/clash2sing-box --version | grep -F "${workspacePkg.version}"
-      $out/bin/clash2sing-box convert --help >/dev/null
+      $out/bin/uniconverter --version | grep -F "${workspacePkg.version}"
+      $out/bin/uniconverter convert --help >/dev/null
       runHook postInstallCheck
     '';
 
@@ -53,7 +53,7 @@ in
         inherit (workspacePkg) description;
         homepage = workspacePkg.repository;
         license = lib.licenses.gpl3Only;
-        mainProgram = "clash2sing-box";
+        mainProgram = "uniconverter";
         platforms = [
           "x86_64-linux"
           "aarch64-linux"

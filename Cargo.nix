@@ -43,30 +43,30 @@ rec {
   # You can override the features with
   # workspaceMembers."${crateName}".build.override { features = [ "default" "feature1" ... ]; }.
   workspaceMembers = {
-    "clash2sing-box" = rec {
-      packageId = "clash2sing-box";
+    "uniconverter" = rec {
+      packageId = "uniconverter";
       build = internal.buildRustCrateWithFeatures {
-        packageId = "clash2sing-box";
+        packageId = "uniconverter";
       };
 
       # Debug support which might change between releases.
       # File a bug if you depend on any for non-debug work!
       debug = internal.debugCrate { inherit packageId; };
     };
-    "clash2sing-box-core" = rec {
-      packageId = "clash2sing-box-core";
+    "uniconverter-core" = rec {
+      packageId = "uniconverter-core";
       build = internal.buildRustCrateWithFeatures {
-        packageId = "clash2sing-box-core";
+        packageId = "uniconverter-core";
       };
 
       # Debug support which might change between releases.
       # File a bug if you depend on any for non-debug work!
       debug = internal.debugCrate { inherit packageId; };
     };
-    "clash2sing-box-geo" = rec {
-      packageId = "clash2sing-box-geo";
+    "uniconverter-geo" = rec {
+      packageId = "uniconverter-geo";
       build = internal.buildRustCrateWithFeatures {
-        packageId = "clash2sing-box-geo";
+        packageId = "uniconverter-geo";
       };
 
       # Debug support which might change between releases.
@@ -123,31 +123,6 @@ rec {
         sha256 = "1g4my52394lh7mhzh42wyv3lx20yvj6kn4an5cgc9gxcgssyczas";
         features = {
           "default" = [ "std" ];
-        };
-        resolvedDefaultFeatures = [ "std" ];
-      };
-      "aho-corasick" = rec {
-        crateName = "aho-corasick";
-        version = "1.1.5";
-        edition = "2021";
-        sha256 = "1fhjkp2nbs7gg4y1b68hpc8028rpax8aiscfh9b60q78m4pn90n9";
-        libName = "aho_corasick";
-        authors = [
-          "Andrew Gallant <jamslam@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "memchr";
-            packageId = "memchr";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
-        features = {
-          "default" = [ "std" "perf-literal" ];
-          "logging" = [ "dep:log" ];
-          "perf-literal" = [ "dep:memchr" ];
-          "std" = [ "memchr?/std" ];
         };
         resolvedDefaultFeatures = [ "std" ];
       };
@@ -465,50 +440,6 @@ rec {
           "std" = [ "alloc" ];
         };
         resolvedDefaultFeatures = [ "alloc" "default" "simd-unsafe" "std" ];
-      };
-      "bit-set" = rec {
-        crateName = "bit-set";
-        version = "0.8.0";
-        edition = "2015";
-        sha256 = "18riaa10s6n59n39vix0cr7l2dgwdhcpbcm97x1xbyfp1q47x008";
-        libName = "bit_set";
-        authors = [
-          "Alexis Beingessner <a.beingessner@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "bit-vec";
-            packageId = "bit-vec";
-            usesDefaultFeatures = false;
-          }
-        ];
-        features = {
-          "default" = [ "std" ];
-          "serde" = [ "dep:serde" "bit-vec/serde" ];
-          "std" = [ "bit-vec/std" ];
-        };
-        resolvedDefaultFeatures = [ "std" ];
-      };
-      "bit-vec" = rec {
-        crateName = "bit-vec";
-        version = "0.8.0";
-        edition = "2015";
-        sha256 = "1xxa1s2cj291r7k1whbxq840jxvmdsq9xgh7bvrxl46m80fllxjy";
-        libName = "bit_vec";
-        authors = [
-          "Alexis Beingessner <a.beingessner@gmail.com>"
-        ];
-        features = {
-          "borsh" = [ "dep:borsh" ];
-          "borsh_std" = [ "borsh/std" ];
-          "default" = [ "std" ];
-          "miniserde" = [ "dep:miniserde" ];
-          "nanoserde" = [ "dep:nanoserde" ];
-          "serde" = [ "dep:serde" ];
-          "serde_no_std" = [ "serde/alloc" ];
-          "serde_std" = [ "std" "serde/std" ];
-        };
-        resolvedDefaultFeatures = [ "std" ];
       };
       "bitflags" = rec {
         crateName = "bitflags";
@@ -837,180 +768,6 @@ rec {
         version = "1.1.2";
         edition = "2024";
         sha256 = "0y9asv286gc92n02i11f5h15h91ljizjx4cz3j5dz8dkfqw1p4p0";
-
-      };
-      "clash2sing-box" = rec {
-        crateName = "clash2sing-box";
-        version = "0.0.1";
-        edition = "2024";
-        crateBin = [
-          {
-            name = "clash2sing-box";
-            path = "src/main.rs";
-            requiredFeatures = [ ];
-          }
-        ];
-        src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/clash2sing-box; };
-        authors = [
-          "mzwing"
-        ];
-        dependencies = [
-          {
-            name = "anyhow";
-            packageId = "anyhow";
-          }
-          {
-            name = "clap";
-            packageId = "clap";
-            usesDefaultFeatures = false;
-            features = [ "derive" "error-context" "help" "std" "suggestions" "usage" ];
-          }
-          {
-            name = "clash2sing-box-core";
-            packageId = "clash2sing-box-core";
-          }
-          {
-            name = "clash2sing-box-geo";
-            packageId = "clash2sing-box-geo";
-          }
-          {
-            name = "reqwest";
-            packageId = "reqwest";
-            usesDefaultFeatures = false;
-            features = [ "brotli" "deflate" "gzip" "http2" "rustls" "system-proxy" ];
-          }
-          {
-            name = "serde_json";
-            packageId = "serde_json";
-            usesDefaultFeatures = false;
-            features = [ "std" "preserve_order" ];
-          }
-          {
-            name = "tempfile";
-            packageId = "tempfile";
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            usesDefaultFeatures = false;
-            features = [ "fs" "io-util" "macros" "rt-multi-thread" "time" ];
-          }
-          {
-            name = "url";
-            packageId = "url";
-          }
-        ];
-        devDependencies = [
-          {
-            name = "tokio";
-            packageId = "tokio";
-            usesDefaultFeatures = false;
-            features = [ "net" ];
-          }
-        ];
-
-      };
-      "clash2sing-box-core" = rec {
-        crateName = "clash2sing-box-core";
-        version = "0.0.1";
-        edition = "2024";
-        src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/clash2sing-box-core; };
-        libName = "clash2sing_box_core";
-        authors = [
-          "mzwing"
-        ];
-        dependencies = [
-          {
-            name = "base16ct";
-            packageId = "base16ct";
-            usesDefaultFeatures = false;
-            features = [ "alloc" ];
-          }
-          {
-            name = "base64";
-            packageId = "base64";
-            usesDefaultFeatures = false;
-            features = [ "alloc" ];
-          }
-          {
-            name = "fancy-regex";
-            packageId = "fancy-regex";
-            usesDefaultFeatures = false;
-            features = [ "std" "unicode" ];
-          }
-          {
-            name = "saphyr-parser";
-            packageId = "saphyr-parser";
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            usesDefaultFeatures = false;
-            features = [ "derive" "std" ];
-          }
-          {
-            name = "serde_json";
-            packageId = "serde_json";
-            usesDefaultFeatures = false;
-            features = [ "std" "preserve_order" ];
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror";
-          }
-        ];
-
-      };
-      "clash2sing-box-geo" = rec {
-        crateName = "clash2sing-box-geo";
-        version = "0.0.1";
-        edition = "2024";
-        src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/clash2sing-box-geo; };
-        libName = "clash2sing_box_geo";
-        authors = [
-          "mzwing"
-        ];
-        dependencies = [
-          {
-            name = "clash2sing-box-core";
-            packageId = "clash2sing-box-core";
-          }
-          {
-            name = "critical-section";
-            packageId = "critical-section";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "hickory-resolver";
-            packageId = "hickory-resolver";
-            usesDefaultFeatures = false;
-            features = [ "tokio" "system-config" ];
-          }
-          {
-            name = "maxminddb";
-            packageId = "maxminddb";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "serde_json";
-            packageId = "serde_json";
-            usesDefaultFeatures = false;
-            features = [ "std" "preserve_order" ];
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror";
-          }
-        ];
-        devDependencies = [
-          {
-            name = "tokio";
-            packageId = "tokio";
-            usesDefaultFeatures = false;
-            features = [ "macros" "rt" ];
-          }
-        ];
 
       };
       "cmake" = rec {
@@ -1369,45 +1126,6 @@ rec {
         };
         resolvedDefaultFeatures = [ "std" ];
       };
-      "fancy-regex" = rec {
-        crateName = "fancy-regex";
-        version = "0.22.0";
-        edition = "2021";
-        sha256 = "1dsp263alb1pl4fn94caxqdsl2d9l5fhzz6x5nwyzjd773gbd5hr";
-        libName = "fancy_regex";
-        authors = [
-          "Raph Levien <raph@google.com>"
-          "Robin Stocker <robin@nibor.org>"
-          "Keith Hall <keith.hall@available.systems>"
-        ];
-        dependencies = [
-          {
-            name = "bit-set";
-            packageId = "bit-set";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "regex-automata";
-            packageId = "regex-automata";
-            usesDefaultFeatures = false;
-            features = [ "alloc" "syntax" "meta" "nfa" "dfa-onepass" "dfa-search" "hybrid" ];
-          }
-          {
-            name = "regex-syntax";
-            packageId = "regex-syntax";
-            usesDefaultFeatures = false;
-          }
-        ];
-        features = {
-          "default" = [ "unicode" "perf" "std" "variable-lookbehinds" ];
-          "perf" = [ "regex-automata/perf" ];
-          "perf-dfa-full" = [ "regex-automata/dfa-build" ];
-          "std" = [ "regex-automata/std" "regex-syntax/std" "bit-set/std" ];
-          "unicode" = [ "regex-automata/unicode" "regex-syntax/unicode" ];
-          "variable-lookbehinds" = [ "regex-automata/dfa-search" ];
-        };
-        resolvedDefaultFeatures = [ "std" "unicode" ];
-      };
       "fastrand" = rec {
         crateName = "fastrand";
         version = "2.5.0";
@@ -1542,7 +1260,7 @@ rec {
           "default" = [ "std" ];
           "std" = [ "alloc" "percent-encoding/std" ];
         };
-        resolvedDefaultFeatures = [ "alloc" "std" ];
+        resolvedDefaultFeatures = [ "alloc" "default" "std" ];
       };
       "futures-channel" = rec {
         crateName = "futures-channel";
@@ -4355,84 +4073,6 @@ rec {
         };
         resolvedDefaultFeatures = [ "default" "userspace" ];
       };
-      "regex-automata" = rec {
-        crateName = "regex-automata";
-        version = "0.4.19";
-        edition = "2021";
-        sha256 = "0n0i8kyv1lbpvb1i6a5x7mrybaml5q8p680s19m50mzlgpq0xmj1";
-        libName = "regex_automata";
-        authors = [
-          "The Rust Project Developers"
-          "Andrew Gallant <jamslam@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "aho-corasick";
-            packageId = "aho-corasick";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "memchr";
-            packageId = "memchr";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "regex-syntax";
-            packageId = "regex-syntax";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
-        features = {
-          "default" = [ "std" "syntax" "perf" "unicode" "meta" "nfa" "dfa" "hybrid" ];
-          "dfa" = [ "dfa-build" "dfa-search" "dfa-onepass" ];
-          "dfa-build" = [ "nfa-thompson" "dfa-search" ];
-          "dfa-onepass" = [ "nfa-thompson" ];
-          "hybrid" = [ "alloc" "nfa-thompson" ];
-          "internal-instrument" = [ "internal-instrument-pikevm" ];
-          "internal-instrument-pikevm" = [ "logging" "std" ];
-          "logging" = [ "dep:log" "aho-corasick?/logging" "memchr?/logging" ];
-          "meta" = [ "syntax" "nfa-pikevm" ];
-          "nfa" = [ "nfa-thompson" "nfa-pikevm" "nfa-backtrack" ];
-          "nfa-backtrack" = [ "nfa-thompson" ];
-          "nfa-pikevm" = [ "nfa-thompson" ];
-          "nfa-thompson" = [ "alloc" ];
-          "perf" = [ "perf-inline" "perf-literal" ];
-          "perf-literal" = [ "perf-literal-substring" "perf-literal-multisubstring" ];
-          "perf-literal-multisubstring" = [ "dep:aho-corasick" ];
-          "perf-literal-substring" = [ "aho-corasick?/perf-literal" "dep:memchr" ];
-          "std" = [ "regex-syntax?/std" "memchr?/std" "aho-corasick?/std" "alloc" ];
-          "syntax" = [ "dep:regex-syntax" "alloc" ];
-          "unicode" = [ "unicode-age" "unicode-bool" "unicode-case" "unicode-gencat" "unicode-perl" "unicode-script" "unicode-segment" "unicode-word-boundary" "regex-syntax?/unicode" ];
-          "unicode-age" = [ "regex-syntax?/unicode-age" ];
-          "unicode-bool" = [ "regex-syntax?/unicode-bool" ];
-          "unicode-case" = [ "regex-syntax?/unicode-case" ];
-          "unicode-gencat" = [ "regex-syntax?/unicode-gencat" ];
-          "unicode-perl" = [ "regex-syntax?/unicode-perl" ];
-          "unicode-script" = [ "regex-syntax?/unicode-script" ];
-          "unicode-segment" = [ "regex-syntax?/unicode-segment" ];
-        };
-        resolvedDefaultFeatures = [ "alloc" "dfa-onepass" "dfa-search" "hybrid" "meta" "nfa" "nfa-backtrack" "nfa-pikevm" "nfa-thompson" "std" "syntax" "unicode" "unicode-age" "unicode-bool" "unicode-case" "unicode-gencat" "unicode-perl" "unicode-script" "unicode-segment" "unicode-word-boundary" ];
-      };
-      "regex-syntax" = rec {
-        crateName = "regex-syntax";
-        version = "0.8.12";
-        edition = "2021";
-        sha256 = "1xplhpgv7827jixdkhh17y899s8irsh5hwmrrb1y9898d9p080nr";
-        libName = "regex_syntax";
-        authors = [
-          "The Rust Project Developers"
-          "Andrew Gallant <jamslam@gmail.com>"
-        ];
-        features = {
-          "arbitrary" = [ "dep:arbitrary" ];
-          "default" = [ "std" "unicode" ];
-          "unicode" = [ "unicode-age" "unicode-bool" "unicode-case" "unicode-gencat" "unicode-perl" "unicode-script" "unicode-segment" ];
-        };
-        resolvedDefaultFeatures = [ "std" "unicode" "unicode-age" "unicode-bool" "unicode-case" "unicode-gencat" "unicode-perl" "unicode-script" "unicode-segment" ];
-      };
       "reqwest" = rec {
         crateName = "reqwest";
         version = "0.13.6";
@@ -6079,7 +5719,7 @@ rec {
           "tokio-macros" = [ "dep:tokio-macros" ];
           "tracing" = [ "dep:tracing" ];
         };
-        resolvedDefaultFeatures = [ "bytes" "default" "fs" "io-util" "libc" "macros" "mio" "net" "rt" "rt-multi-thread" "socket2" "sync" "time" "tokio-macros" ];
+        resolvedDefaultFeatures = [ "bytes" "default" "io-util" "libc" "macros" "mio" "net" "rt" "rt-multi-thread" "socket2" "sync" "time" "tokio-macros" ];
       };
       "tokio-macros" = rec {
         crateName = "tokio-macros";
@@ -6541,6 +6181,174 @@ rec {
         libName = "unicode_ident";
         authors = [
           "David Tolnay <dtolnay@gmail.com>"
+        ];
+
+      };
+      "uniconverter" = rec {
+        crateName = "uniconverter";
+        version = "0.0.1";
+        edition = "2024";
+        crateBin = [
+          {
+            name = "uniconverter";
+            path = "src/main.rs";
+            requiredFeatures = [ ];
+          }
+        ];
+        src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/uniconverter; };
+        authors = [
+          "mzwing"
+        ];
+        dependencies = [
+          {
+            name = "anyhow";
+            packageId = "anyhow";
+          }
+          {
+            name = "clap";
+            packageId = "clap";
+            usesDefaultFeatures = false;
+            features = [ "derive" "error-context" "help" "std" "suggestions" "usage" ];
+          }
+          {
+            name = "reqwest";
+            packageId = "reqwest";
+            usesDefaultFeatures = false;
+            features = [ "brotli" "deflate" "gzip" "http2" "rustls" "system-proxy" ];
+          }
+          {
+            name = "tempfile";
+            packageId = "tempfile";
+          }
+          {
+            name = "tokio";
+            packageId = "tokio";
+            usesDefaultFeatures = false;
+            features = [ "io-util" "macros" "rt-multi-thread" "sync" "time" ];
+          }
+          {
+            name = "uniconverter-core";
+            packageId = "uniconverter-core";
+          }
+          {
+            name = "uniconverter-geo";
+            packageId = "uniconverter-geo";
+          }
+          {
+            name = "url";
+            packageId = "url";
+          }
+        ];
+        devDependencies = [
+          {
+            name = "tokio";
+            packageId = "tokio";
+            usesDefaultFeatures = false;
+            features = [ "net" ];
+          }
+        ];
+
+      };
+      "uniconverter-core" = rec {
+        crateName = "uniconverter-core";
+        version = "0.0.1";
+        edition = "2024";
+        src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/uniconverter-core; };
+        libName = "uniconverter_core";
+        authors = [
+          "mzwing"
+        ];
+        dependencies = [
+          {
+            name = "base16ct";
+            packageId = "base16ct";
+            usesDefaultFeatures = false;
+            features = [ "alloc" ];
+          }
+          {
+            name = "base64";
+            packageId = "base64";
+            usesDefaultFeatures = false;
+            features = [ "alloc" ];
+          }
+          {
+            name = "form_urlencoded";
+            packageId = "form_urlencoded";
+          }
+          {
+            name = "percent-encoding";
+            packageId = "percent-encoding";
+          }
+          {
+            name = "saphyr-parser";
+            packageId = "saphyr-parser";
+          }
+          {
+            name = "serde";
+            packageId = "serde";
+            usesDefaultFeatures = false;
+            features = [ "derive" "std" ];
+          }
+          {
+            name = "serde_json";
+            packageId = "serde_json";
+            usesDefaultFeatures = false;
+            features = [ "std" "preserve_order" ];
+          }
+          {
+            name = "thiserror";
+            packageId = "thiserror";
+          }
+          {
+            name = "url";
+            packageId = "url";
+          }
+        ];
+
+      };
+      "uniconverter-geo" = rec {
+        crateName = "uniconverter-geo";
+        version = "0.0.1";
+        edition = "2024";
+        src = lib.cleanSourceWith { filter = sourceFilter;  src = ./crates/uniconverter-geo; };
+        libName = "uniconverter_geo";
+        authors = [
+          "mzwing"
+        ];
+        dependencies = [
+          {
+            name = "critical-section";
+            packageId = "critical-section";
+            usesDefaultFeatures = false;
+            features = [ "std" ];
+          }
+          {
+            name = "hickory-resolver";
+            packageId = "hickory-resolver";
+            usesDefaultFeatures = false;
+            features = [ "tokio" "system-config" ];
+          }
+          {
+            name = "maxminddb";
+            packageId = "maxminddb";
+            usesDefaultFeatures = false;
+          }
+          {
+            name = "thiserror";
+            packageId = "thiserror";
+          }
+          {
+            name = "uniconverter-core";
+            packageId = "uniconverter-core";
+          }
+        ];
+        devDependencies = [
+          {
+            name = "tokio";
+            packageId = "tokio";
+            usesDefaultFeatures = false;
+            features = [ "macros" "rt" ];
+          }
         ];
 
       };
