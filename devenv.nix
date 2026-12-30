@@ -15,6 +15,7 @@
   };
 
   git-hooks.hooks = {
+    actionlint.enable = true;
     alejandra = {
       enable = true;
       excludes = ["^Cargo\\.nix$"];
@@ -32,6 +33,7 @@
   };
 
   packages = [
+    pkgs.actionlint
     pkgs.alejandra
     pkgs.cargo-nextest
     pkgs.cargo-pretty
@@ -59,6 +61,7 @@
     sccache --version
     which cargo-pretty
     crate2nix --version
+    actionlint --version
     alejandra --version
     deadnix --version
     statix --help >/dev/null
